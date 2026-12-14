@@ -6,6 +6,7 @@ import { notFound, errorHandler } from "./middleware/error.js";
 import userRoutes from "./routes/users.js";
 import equipmentRoutes from "./routes/equipment.js";
 import favoriteRoutes from "./routes/favorites.js";
+import bookingRoutes from "./routes/bookings.js";
 const app = express();
 
 app.use(cors({ origin: env.clientUrls }));
@@ -25,6 +26,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/equipment", equipmentRoutes);
 
 app.use("/api/favorites", favoriteRoutes);
+
+app.use("/api/bookings", bookingRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
