@@ -3,7 +3,7 @@ import cors from "cors";
 import { env } from "./config/env.js";
 import { getDb } from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/error.js";
-
+import userRoutes from "./routes/users.js";
 const app = express();
 
 app.use(cors({ origin: env.clientUrls }));
@@ -18,6 +18,8 @@ app.get("/api/health", async (req, res) => {
   await db.command({ ping: 1 });
   res.json({ status: "ok", database: "connected" });
 });
+
+app.use("/api/users", userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
