@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import { getDb } from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 import userRoutes from "./routes/users.js";
+import equipmentRoutes from "./routes/equipment.js";
 const app = express();
 
 app.use(cors({ origin: env.clientUrls }));
@@ -20,6 +21,7 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.use("/api/users", userRoutes);
+app.use("/api/equipment", equipmentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
