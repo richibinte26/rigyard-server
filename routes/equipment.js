@@ -20,12 +20,50 @@ router.param("id", (req, res, next, id) => {
 const isOwnerOf = (user, item) => user.role === "owner" && item.ownerId === user.id;
 const canManage = (user, item) => user.role === "admin" || isOwnerOf(user, item);
 
-// Public: approved equipment, newest first (?limit=6 for the home page)
+const SORTS = {
+  newest: { createdAt: -1 },
+  price_asc: { rentalPrice: 1, createdAt: -1 },
+  price_desc: { rentalPrice: -1, createdAt: -1 },
+};
+
+// Treats user input as plain text inside a regular expression
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Builds the MongoDB filter from the query string. Empty values are ignored
+function buildFilter(query) {
+  const value = (key) => (typeof query[key] === "string" ? query[key].trim() : "");
+  const filter = { status: "approved" };
+
+  const search = value("search");
+  if (search) {
+    const pattern = { $regex: escapeRegex(search), $options: "i" };
+    filter.$or = [{ name: pattern }, { location: pattern }, { category: pattern }];
+  }
+
+  if (value("category")) filter.category = value("category");
+  if (value("type")) filter.rentalType = value("type");
+
+  const price = {};
+  const min = Number(value("minPrice") || NaN);
+  const max = Number(value("maxPrice") || NaN);
+  if (Number.isFinite(min)) price.$gte = min;
+  if (Number.isFinite(max)) price.$lte = max;
+  if (Object.keys(price).length) filter.rentalPrice = price;
+
+  if (value("availability") === "available") filter.quantity = { $gt: 0 };
+  if (value("availability") === "unavailable") filter.quantity = 0;
+
+  return filter;
+}
+
+// Public: search, filter and sort approved equipment (?limit=6 for the home page)
 router.get("/", async (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
+  const sort = Object.hasOwn(SORTS, req.query.sort) ? SORTS[req.query.sort] : SORTS.newest;
+
   const items = await (await collection())
-    .find({ status: "approved" }, { projection: { ownerId: 0, owner: 0, terms: 0 } })
-    .sort({ createdAt: -1 })
+    .find(buildFilter(req.query), { projection: { ownerId: 0, owner: 0, terms: 0 } })
+    .sort(sort)
     .limit(limit)
     .toArray();
   res.json(items);
