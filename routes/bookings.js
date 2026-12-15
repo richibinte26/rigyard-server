@@ -5,7 +5,7 @@ import { env } from "../config/env.js";
 import { getDb } from "../config/db.js";
 import { verifyToken, verifyRenter } from "../middleware/auth.js";
 import { validateBooking, calculateTotal } from "../models/booking.js";
-import { verifyToken, verifyRenter, verifyOwner } from "../middleware/auth.js";
+import { verifyOwner } from "../middleware/auth.js";
 
 const router = Router();
 router.get("/owner", verifyToken, verifyOwner, async (req, res) => {
