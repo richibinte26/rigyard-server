@@ -5,8 +5,14 @@ import { env } from "../config/env.js";
 import { getDb } from "../config/db.js";
 import { verifyToken, verifyRenter } from "../middleware/auth.js";
 import { validateBooking, calculateTotal } from "../models/booking.js";
+import { verifyToken, verifyRenter, verifyOwner } from "../middleware/auth.js";
 
 const router = Router();
+router.get("/owner", verifyToken, verifyOwner, async (req, res) => {
+  const db = await getDb();
+  const bookings = await db.collection("bookings").find({ ownerId: req.user.id }).sort({ createdAt: -1 }).toArray();
+  res.json(bookings);
+});
 router.use(verifyToken, verifyRenter);
 
 const getStripe = () => new Stripe(process.env.STRIPE_SECRET_KEY);
