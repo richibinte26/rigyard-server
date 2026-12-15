@@ -8,6 +8,7 @@ import equipmentRoutes from "./routes/equipment.js";
 import favoriteRoutes from "./routes/favorites.js";
 import bookingRoutes from "./routes/bookings.js";
 import adminRoutes from "./routes/admin.js";
+import analyticsRoutes from "./routes/analytics.js";
 const app = express();
 
 app.use(cors({ origin: env.clientUrls }));
@@ -31,6 +32,8 @@ app.use("/api/favorites", favoriteRoutes);
 app.use("/api/bookings", bookingRoutes);
 
 app.use("/api/admin", adminRoutes);
+
+app.use("/api/analytics", analyticsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
