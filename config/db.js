@@ -1,4 +1,5 @@
 import { MongoClient, ServerApiVersion } from "mongodb";
+import { attachDatabasePool } from "@vercel/functions";
 import { env } from "./env.js";
 
 let clientPromise;
@@ -10,7 +11,12 @@ export async function getDb() {
   if (!clientPromise) {
     const client = new MongoClient(env.mongoUri, {
       serverApi: { version: ServerApiVersion.v1, deprecationErrors: true },
+      maxPoolSize: 5,
+      maxIdleTimeMS: 10000,
     });
+    // Closes idle connections before Vercel pauses the function
+    attachDatabasePool(client);
+
     clientPromise = client.connect().catch((error) => {
       clientPromise = undefined;
       throw error;

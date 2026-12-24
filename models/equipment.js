@@ -1,9 +1,3 @@
-
-
-
-
-
-
 export const CATEGORIES = [
   "Construction Equipment",
   "Photography Equipment",
