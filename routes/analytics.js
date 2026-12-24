@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getDb } from "../config/db.js";
-import { verifyToken, verifyOwner, verifyAdmin } from "../middleware/auth.js";
+import { verifyToken, verifyRenter, verifyOwner, verifyAdmin } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -69,6 +69,30 @@ router.get("/owner", verifyToken, verifyOwner, async (req, res) => {
       ["Total earnings", `$${sum(earnings)}`],
     ],
     chartTitle: "Earnings per month (USD)",
+    monthly,
+  });
+});
+
+router.get("/customer", verifyToken, verifyRenter, async (req, res) => {
+  const db = await getDb();
+  const userId = req.user.id;
+
+  const [rentals, active, favorites, spent, monthly] = await Promise.all([
+    db.collection("bookings").countDocuments({ userId }),
+    db.collection("bookings").countDocuments({ userId, bookingStatus: "confirmed" }),
+    db.collection("favorites").countDocuments({ userId }),
+    db.collection("payments").aggregate(totalAmount({ userId })).toArray(),
+    byMonth(db.collection("payments"), { userId }, "$amount"),
+  ]);
+
+  res.json({
+    stats: [
+      ["Total rentals", rentals],
+      ["Active rentals", active],
+      ["Favorites", favorites],
+      ["Total spent", `$${sum(spent)}`],
+    ],
+    chartTitle: "Spending per month (USD)",
     monthly,
   });
 });
