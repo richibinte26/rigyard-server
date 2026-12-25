@@ -8,7 +8,7 @@ router.use(verifyToken, verifyAdmin);
 
 const ROLES = ["customer", "owner", "admin"];
 const USER_STATUSES = ["active", "blocked"];
-const BOOKING_STATUSES = ["confirmed", "completed", "cancelled"];
+const BOOKING_STATUSES = ["pending", "confirmed", "completed", "cancelled"];
 const isId = (id) => /^[a-f\d]{24}$/i.test(id);
 
 router.get("/users", async (req, res) => {
